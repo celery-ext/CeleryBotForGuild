@@ -1,33 +1,34 @@
 Table guilds {
-  server_id text [pk]
+  guild_id text [pk]
+  guild_name varchar [not null]
   log_channel_id text [not null]
   joined_at datetime [not null]
 }
+
 Table commands {
   command_name text [pk]
   enabled boolean [not null]
 }
 
-
 Table guild_settings {
-  server_id text [not null]
+  guild_id text [not null]
   command_name text [not null]
   enabled boolean [not null]
 
   indexes {
-    (server_id, command_name) [pk]
+    (guild_id, command_name) [pk]
   }
 }
 
 Table guild_admins {
-  server_id text [not null]
+  guild_id text [not null]
   user_id text [not null]
 
   indexes {
-    (server_id, user_id) [pk]
+    (guild_id, user_id) [pk]
   }
 }
 
-Ref: guild_settings.server_id > guilds.server_id
+Ref: guild_settings.guild_id > guilds.guild_id
 Ref: guild_settings.command_name > commands.command_name
-Ref: guild_admins.server_id > guilds.server_id
+Ref: guild_admins.guild_id > guilds.guild_id
