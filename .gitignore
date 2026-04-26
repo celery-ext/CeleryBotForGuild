@@ -12,6 +12,9 @@ yarn-error.log*
 
 #
 .env
+*.splite
+
+*./test.ts
 
 # IDE - JetBrains
 .idea/
