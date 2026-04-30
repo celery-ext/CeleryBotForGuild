@@ -1,31 +1,51 @@
 import Database from 'better-sqlite3';
-import path from 'node:path';
-
-type CreateGuildInput = {
-  guildId: string;
-  guildName: string;
-  logsChannelId: string;
-  joinedAt?: string;
-};
 
 export class GuildRepositoryImpl {
-  private readonly db: Database.Database;
+  constructor(private readonly db: Database.Database) {}
 
-  constructor() {
-    const dbPath = './infrastructure/storage/database.sqlite';
-    this.db = new Database(dbPath);
-  }
-
-  create(guilds: CreateGuildInput): void {
+  setGuildsData(guildId: string, guildName: string, logsChannelId: string): void {
     const stmt = this.db.prepare(`
-      INSERT INTO guilds (guild_id, guild_name, logs_channel_id, joined_at)
-      VALUES (?, ?, ?, ?)
+      INSERT INTO guilds (
+        guild_id, 
+        guild_name,
+        logs_channel_id,
+        joined_at
+      )
+      VALUES (?, ?, ?,?)
+      ON CONFLICT(guild_id) DO UPDATE SET 
+          guild_name = excluded.guild_name, 
+          logs_channel_id = excluded.logs_channel_id
     `);
 
-    stmt.run(guilds.guildId, guilds.guildName, guilds.logsChannelId, guilds.joinedAt ?? null);
+    stmt.run(guildId, guildName, logsChannelId, new Date().toISOString());
   }
 
-  close(): void {
-    this.db.close();
+  setCommandsData(commandName: string, enable: boolean): void {
+    const stmt = this.db.prepare(`
+      INSERT INTO commands (command_name, enabled)
+      VALUES (?, ?)
+      ON CONFLICT(command_name) DO UPDATE SET 
+          enabled = excluded.enabled
+    `);
+    stmt.run(commandName, enable);
+  }
+
+  setGuildSettingsData(guildId: string, commandName: string, enable: boolean): void {
+    const stmt = this.db.prepare(`
+      INSERT INTO guildSettings (guild_id, command_name,enabled)
+      VALUES (?, ?, ?)
+      ON CONFLICT(guild_id, command_name) DO UPDATE SET 
+          enabled = excluded.enabled
+    `);
+    stmt.run(guildId, commandName, enable ? 1 : 0);
+  }
+
+  setGuilldAdminsData(GuildId: string, userID: string): void {
+    const stmt = this.db.prepare(`
+      INSERT INTO guildAdmins (guild_id, user_id)
+      VALUES (?, ?)
+      ON CONFLICT(guild_id, user_id) DO NOTHING
+    `);
+    stmt.run(GuildId, userID);
   }
 }

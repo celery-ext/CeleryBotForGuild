@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS commands(
     enabled BOOLEAN NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS guild_settings(
+CREATE TABLE IF NOT EXISTS guildSettings(
     guild_id TEXT,
     command_name TEXT NOT NULL,
     enabled BOOLEAN NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS guild_settings(
     FOREIGN KEY (command_name) REFERENCES commands(command_name)
 );
 
-CREATE TABLE IF NOT EXISTS guild_admins(
+CREATE TABLE IF NOT EXISTS guildAdmins(
     guild_id TEXT,
     user_id TEXT NOT NULL,
     PRIMARY KEY (guild_id, user_id),
